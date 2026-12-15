@@ -4,7 +4,7 @@
 
 import { LEVELS, panelAsset } from "./levels.js";
 import { STAGE, stageScale, toStage, inside } from "./layout.js";
-import { createHunt, tickHunt, markAt, spendHint, moveCrosshair, markCrosshair } from "./hunt.js";
+import { createHunt, tickHunt, markAt, spendHint, moveCrosshair, markCrosshair, moveLoupe, toggleLoupe } from "./hunt.js";
 import {
   drawBackdrop, drawTwinPanels, drawHud, drawDock,
   drawCompleteOverlay, drawIslandMap, BUTTONS, MAP_CARDS,
@@ -79,8 +79,8 @@ function stageShot(name, now) {
     return;
   }
   const plan = {
-    cover: { level: 0, found: [0, 2, 4], combo: 3, score: 375, elapsed: 28 },
-    dusk: { level: 6, found: [0, 1, 3, 4], combo: 4, score: 550, elapsed: 64 },
+    cover: { level: 0, found: [0, 2, 4], combo: 3, score: 375, elapsed: 28, loupe: 1 },
+    dusk: { level: 6, found: [0, 1, 3, 4], combo: 4, score: 550, elapsed: 64, loupe: 2 },
     complete: { level: 3, found: "all", combo: 8, score: 0, elapsed: 71 },
   }[name] || { level: 0, found: [0, 2], combo: 2, score: 225, elapsed: 20 };
   hunt = createHunt(plan.level);
@@ -89,6 +89,10 @@ function stageShot(name, now) {
     ? hunt.level.differences.map((d) => d.id)
     : plan.found.map((i) => hunt.level.differences[i].id);
   for (const id of ids) hunt.found.add(id);
+  if (plan.loupe != null) {
+    const target = hunt.level.differences[plan.loupe];
+    hunt.loupe = { x: target.x, y: target.y, visible: true, enabled: true };
+  }
   hunt.combo = plan.combo;
   hunt.bestCombo = plan.combo;
   hunt.score = plan.score;
@@ -127,8 +131,11 @@ canvas.addEventListener("pointermove", (event) => {
   const p = toStage(canvas, event.clientX, event.clientY);
   if (screen === "map") {
     hoverCard = MAP_CARDS.findIndex((card) => inside(p, card));
+  } else if (hunt) {
+    moveLoupe(hunt, p);
   }
 });
+canvas.addEventListener("pointerleave", () => { if (hunt) hunt.loupe.visible = false; });
 
 canvas.addEventListener("pointerdown", (event) => {
   ensureAudio();
@@ -146,6 +153,7 @@ canvas.addEventListener("pointerdown", (event) => {
     return;
   }
   if (inside(p, BUTTONS.hint)) { spendHint(hunt, now); return; }
+  if (inside(p, BUTTONS.loupe)) { playClick(); toggleLoupe(hunt); return; }
   if (inside(p, BUTTONS.map)) { playClick(); goToMap(); return; }
   if (inside(p, BUTTONS.restart)) { playClick(); startLevel(hunt.levelIndex); return; }
   const result = markAt(hunt, p, now);
@@ -182,6 +190,7 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (key === "h") { spendHint(hunt, now); return; }
+  if (key === "l") { toggleLoupe(hunt); return; }
   const step = event.shiftKey ? 0.012 : 0.045;
   if (key === "arrowleft") { moveCrosshair(hunt, -step, 0); event.preventDefault(); }
   else if (key === "arrowright") { moveCrosshair(hunt, step, 0); event.preventDefault(); }
@@ -246,5 +255,7 @@ window.vesperHunt = {
   goToMap,
   markAt: (x, y) => (hunt ? markAt(hunt, { x, y }, performance.now()) : "outside"),
   spendHint: () => (hunt ? spendHint(hunt, performance.now()) : null),
+  moveLoupe: (x, y) => (hunt ? moveLoupe(hunt, { x, y }) : null),
+  toggleLoupe: () => (hunt ? toggleLoupe(hunt) : null),
   levels: LEVELS,
 };

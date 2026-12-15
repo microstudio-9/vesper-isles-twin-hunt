@@ -31,13 +31,17 @@ once at dusk when the sprites swap more, and bolder:
 Each find rings both twins in gold, bursts into lantern sparks, names
 the swap ("The stone owl woke up"), and lights one paper lantern on
 the dock below. Combos climb the score, wrong marks cost 5 seconds,
-and three hints per hunt pulse toward a hidden swap. Finish fast and
+and three hints per hunt pulse toward a hidden swap. Hovering raises
+the **twin loupe**: the same spot magnified 2.3x on both panels at
+once, so a swap can be compared without eye travel (key L or the
+TWIN LOUPE button toggles it). Finish fast and
 clean for three stars; progress and stars are saved between visits.
 
 ## Play
 
 Open `game/index.html` in a desktop browser — no build step, no
-network. Click either twin where they differ. Keyboard: arrows move
+network. Click either twin where they differ; hover to raise the twin loupe.
+Keyboard: arrows move
 the crosshair, Tab switches twin, Enter marks, H spends a hint,
 R restarts, Esc returns to the island map, M mutes the synthesized
 chimes and ambient pad.

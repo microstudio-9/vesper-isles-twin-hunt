@@ -94,6 +94,7 @@ export function drawTwinPanels(ctx, hunt, images, now) {
   drawHintPulse(ctx, hunt, now, shake);
   drawWrongMarks(ctx, hunt, now, shake);
   drawParticles(ctx, hunt, now);
+  drawTwinLoupe(ctx, hunt, images, shake);
   if (hunt.crosshair.visible && hunt.state === "playing") drawCrosshair(ctx, hunt, shake);
 }
 
@@ -212,6 +213,81 @@ function drawCrosshair(ctx, hunt, shakeX) {
   ctx.restore();
 }
 
+// Synchronized twin loupe: the same spot, magnified 2.3x on both
+// panels at once, so a swap can be compared without eye travel.
+export const LOUPE_ZOOM = 2.3;
+function drawTwinLoupe(ctx, hunt, images, shakeX) {
+  const loupe = hunt.loupe;
+  if (!loupe || !loupe.visible || !loupe.enabled || hunt.state !== "playing") return;
+  const R = 86;
+  for (const side of [0, 1]) {
+    const r = panelRect(side);
+    const img = images[hunt.level.id][side];
+    if (!img || !img.complete || !img.naturalWidth) continue;
+    const cx = Math.max(r.x + R - 6, Math.min(r.x + r.w - R + 6, r.x + loupe.x * r.w));
+    const cy = Math.max(r.y + R + 24, Math.min(r.y + r.h - R + 6, r.y + loupe.y * r.h));
+    const sw = (2 * R / LOUPE_ZOOM) / r.w * img.naturalWidth;
+    const sh = (2 * R / LOUPE_ZOOM) / r.h * img.naturalHeight;
+    const sx = Math.max(0, Math.min(img.naturalWidth - sw, loupe.x * img.naturalWidth - sw / 2));
+    const sy = Math.max(0, Math.min(img.naturalHeight - sh, loupe.y * img.naturalHeight - sh / 2));
+    ctx.save();
+    ctx.translate(shakeX, 0);
+    // Handle first, under the glass.
+    ctx.strokeStyle = "#7a4a16";
+    ctx.lineWidth = 13;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx + R * 0.68, cy + R * 0.68);
+    ctx.lineTo(cx + R * 1.12, cy + R * 1.12);
+    ctx.stroke();
+    ctx.shadowColor = "rgba(0,0,0,0.6)";
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#0d2b33";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.clip();
+    ctx.drawImage(img, sx, sy, sw, sh, cx - R, cy - R, 2 * R, 2 * R);
+    // Glass sheen.
+    const sheen = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    sheen.addColorStop(0, "rgba(255,255,255,0.20)");
+    sheen.addColorStop(0.45, "rgba(255,255,255,0.02)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(shakeX, 0);
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,248,225,0.95)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R - 5, 0, Math.PI * 2); ctx.stroke();
+    // Centre reticle + zoom pill.
+    ctx.strokeStyle = "rgba(127,231,210,0.95)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 16, cy); ctx.lineTo(cx - 5, cy);
+    ctx.moveTo(cx + 5, cy); ctx.lineTo(cx + 16, cy);
+    ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy - 5);
+    ctx.moveTo(cx, cy + 5); ctx.lineTo(cx, cy + 16);
+    ctx.stroke();
+    ctx.font = `800 15px ${FONT}`;
+    const label = side === 0 ? "TWIN LOUPE 2.3x" : "SAME SPOT 2.3x";
+    const w = ctx.measureText(label).width + 24;
+    roundRect(ctx, cx - w / 2, cy - R - 17, w, 27, 13);
+    ctx.fillStyle = "rgba(6,24,31,0.88)";
+    ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = GOLD;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, cx, cy - R - 3);
+    ctx.restore();
+  }
+}
+
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.ceil(s % 60) % 60).padStart(2, "0")}`;
 
 export function drawHud(ctx, hunt, muted) {
@@ -320,7 +396,8 @@ function drawLanternProgress(ctx, hunt, now) {
 }
 
 export const BUTTONS = {
-  hint: { x: 452, y: 566, w: 176, h: 46 },
+  hint: { x: 260, y: 566, w: 176, h: 46 },
+  loupe: { x: 452, y: 566, w: 176, h: 46 },
   map: { x: 644, y: 566, w: 176, h: 46 },
   restart: { x: 836, y: 566, w: 176, h: 46 },
 };
@@ -358,13 +435,14 @@ export function drawDock(ctx, hunt, now) {
     ctx.fillText(hunt.level.story, STAGE.w / 2, 550);
   }
   drawButton(ctx, BUTTONS.hint, "HINT", hunt.hintsLeft > 0 ? `${hunt.hintsLeft} left · key H` : "none left", hunt.hintsLeft > 0);
+  drawButton(ctx, BUTTONS.loupe, "TWIN LOUPE", hunt.loupe.enabled ? "on · hover · key L" : "off · key L", hunt.loupe.enabled);
   drawButton(ctx, BUTTONS.map, "ISLAND MAP", "key Esc");
   drawButton(ctx, BUTTONS.restart, "RESTART", "key R");
   ctx.font = `500 13.5px ${FONT}`;
   ctx.fillStyle = "rgba(253,243,216,0.6)";
   ctx.textAlign = "left";
-  ctx.fillText("Click either twin where they differ.", 22, 580);
-  ctx.fillText("Wrong marks cost 5 seconds.", 22, 602);
+  ctx.fillText("Hover: loupe magnifies both twins.", 22, 580);
+  ctx.fillText("Click a swap. Wrong marks cost 5s.", 22, 602);
   ctx.textAlign = "right";
   ctx.fillText("Arrows + Enter mark by keyboard.", STAGE.w - 22, 580);
   ctx.fillText("Tab switches twin.", STAGE.w - 22, 602);

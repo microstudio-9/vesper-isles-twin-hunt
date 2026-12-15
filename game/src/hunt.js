@@ -32,6 +32,8 @@ export function createHunt(levelIndex) {
     stars: 0,
     timeBonus: 0,
     crosshair: { x: 0.5, y: 0.5, side: 0, visible: false },
+    // Twin loupe: one hover point, magnified on BOTH panels at once.
+    loupe: { x: 0.5, y: 0.5, visible: false, enabled: true },
   };
 }
 
@@ -157,11 +159,28 @@ export function spendHint(hunt, now) {
   return diff;
 }
 
+export function moveLoupe(hunt, point) {
+  const hit = panelAt(point);
+  if (!hit) { hunt.loupe.visible = false; return null; }
+  hunt.loupe.x = hit.fx;
+  hunt.loupe.y = hit.fy;
+  hunt.loupe.visible = hunt.loupe.enabled && hunt.state === "playing";
+  return hunt.loupe;
+}
+
+export function toggleLoupe(hunt) {
+  hunt.loupe.enabled = !hunt.loupe.enabled;
+  if (!hunt.loupe.enabled) hunt.loupe.visible = false;
+  return hunt.loupe.enabled;
+}
+
 export function moveCrosshair(hunt, dx, dy) {
   const c = hunt.crosshair;
   c.visible = true;
   c.x = Math.max(0.01, Math.min(0.99, c.x + dx));
   c.y = Math.max(0.01, Math.min(0.99, c.y + dy));
+  hunt.loupe.x = c.x; hunt.loupe.y = c.y;
+  hunt.loupe.visible = hunt.loupe.enabled;
   return c;
 }
 
