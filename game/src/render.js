@@ -105,19 +105,19 @@ export function drawFoundMarkers(ctx, hunt, now, shakeX = 0) {
     const pop = age < 450 ? 1 + Math.sin((age / 450) * Math.PI) * 0.35 : 1;
     for (const side of [0, 1]) {
       const c = diffPoint(diff, side);
-      const radius = Math.max(21, c.r * 0.72) * pop;
+      const radius = Math.max(24, c.r * 0.72) * pop;
       ctx.save();
       ctx.translate(shakeX, 0);
       ctx.shadowColor = "rgba(255,198,92,0.95)";
       ctx.shadowBlur = 16;
       ctx.strokeStyle = GOLD;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.arc(c.x, c.y, radius, 0, Math.PI * 2);
       ctx.stroke();
       ctx.shadowBlur = 0;
       ctx.strokeStyle = "rgba(255,248,225,0.95)";
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(c.x, c.y, radius - 4, 0, Math.PI * 2);
       ctx.stroke();
@@ -229,9 +229,9 @@ export function drawHud(ctx, hunt, muted) {
   const total = level.differences.length;
   const left = remainingCount(hunt);
   const label = `FOUND ${hunt.found.size} / ${total}   ·   ${left} LEFT`;
-  ctx.font = `800 24px ${FONT}`;
-  const w = ctx.measureText(label).width + 52;
-  roundRect(ctx, STAGE.w / 2 - w / 2, 8, w, 46, 23);
+  ctx.font = `800 27px ${FONT}`;
+  const w = ctx.measureText(label).width + 56;
+  roundRect(ctx, STAGE.w / 2 - w / 2, 6, w, 50, 25);
   ctx.fillStyle = "rgba(6,24,31,0.82)";
   ctx.fill();
   ctx.strokeStyle = GOLD;
@@ -273,7 +273,7 @@ export function drawHud(ctx, hunt, muted) {
 function drawLanternProgress(ctx, hunt, now) {
   // One paper lantern per difference along the dock; found ones glow.
   const total = hunt.level.differences.length;
-  const y = 472;
+  const y = 512;
   const span = Math.min(760, total * 92);
   const x0 = STAGE.w / 2 - span / 2;
   ctx.strokeStyle = "rgba(255,198,92,0.4)";
@@ -300,29 +300,29 @@ function drawLanternProgress(ctx, hunt, now) {
     grad.addColorStop(1, found ? "#f59b3c" : "#1d3942");
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.ellipse(x, ly + bob + 18, 21, 25, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, ly + bob + 14, 17, 19, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.strokeStyle = found ? "#a8641e" : "rgba(255,198,92,0.35)";
     ctx.lineWidth = 1.6;
     for (const off of [-12, -6, 0, 6, 12]) {
       ctx.beginPath();
-      ctx.ellipse(x, ly + bob + 18, Math.max(2, 21 - Math.abs(off)), 25, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, ly + bob + 14, Math.max(2, 17 - Math.abs(off) * 0.8), 19, 0, 0, Math.PI * 2);
       ctx.globalAlpha = 0.35;
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
     ctx.fillStyle = "#7a4a16";
-    ctx.fillRect(x - 8, ly + bob - 9, 16, 5);
-    ctx.fillRect(x - 8, ly + bob + 41, 16, 5);
+    ctx.fillRect(x - 8, ly + bob - 7, 16, 5);
+    ctx.fillRect(x - 8, ly + bob + 31, 16, 5);
     ctx.restore();
   });
 }
 
 export const BUTTONS = {
-  hint: { x: 452, y: 548, w: 176, h: 54 },
-  map: { x: 644, y: 548, w: 176, h: 54 },
-  restart: { x: 836, y: 548, w: 176, h: 54 },
+  hint: { x: 452, y: 566, w: 176, h: 46 },
+  map: { x: 644, y: 566, w: 176, h: 46 },
+  restart: { x: 836, y: 566, w: 176, h: 46 },
 };
 
 function drawButton(ctx, rect, label, sub, enabled = true) {
@@ -338,10 +338,10 @@ function drawButton(ctx, rect, label, sub, enabled = true) {
   ctx.textAlign = "center";
   ctx.fillStyle = enabled ? INK : "rgba(253,243,216,0.4)";
   ctx.font = `800 21px ${FONT}`;
-  ctx.fillText(label, rect.x + rect.w / 2, rect.y + 21);
+  ctx.fillText(label, rect.x + rect.w / 2, rect.y + 17);
   ctx.font = `600 13.5px ${FONT}`;
   ctx.fillStyle = enabled ? GOLD : "rgba(255,198,92,0.4)";
-  ctx.fillText(sub, rect.x + rect.w / 2, rect.y + 41);
+  ctx.fillText(sub, rect.x + rect.w / 2, rect.y + 35);
 }
 
 export function drawDock(ctx, hunt, now) {
@@ -349,25 +349,25 @@ export function drawDock(ctx, hunt, now) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   if (hunt.lastFind && now - hunt.lastFind.at < 4200 && hunt.state === "playing") {
-    ctx.font = `italic 700 27px ${DISPLAY}`;
+    ctx.font = `italic 700 24px ${DISPLAY}`;
     ctx.fillStyle = "#ffe9a8";
-    ctx.fillText(`“${hunt.lastFind.diff.label}”  +${hunt.lastFind.points}`, STAGE.w / 2, 524);
+    ctx.fillText(`“${hunt.lastFind.diff.label}”  +${hunt.lastFind.points}`, STAGE.w / 2, 550);
   } else {
-    ctx.font = `italic 600 23px ${DISPLAY}`;
+    ctx.font = `italic 600 21px ${DISPLAY}`;
     ctx.fillStyle = "rgba(253,243,216,0.88)";
-    ctx.fillText(hunt.level.story, STAGE.w / 2, 524);
+    ctx.fillText(hunt.level.story, STAGE.w / 2, 550);
   }
   drawButton(ctx, BUTTONS.hint, "HINT", hunt.hintsLeft > 0 ? `${hunt.hintsLeft} left · key H` : "none left", hunt.hintsLeft > 0);
   drawButton(ctx, BUTTONS.map, "ISLAND MAP", "key Esc");
   drawButton(ctx, BUTTONS.restart, "RESTART", "key R");
-  ctx.font = `500 15px ${FONT}`;
+  ctx.font = `500 13.5px ${FONT}`;
   ctx.fillStyle = "rgba(253,243,216,0.6)";
   ctx.textAlign = "left";
-  ctx.fillText("Click either twin where they differ.", 22, 562);
-  ctx.fillText("Wrong marks cost 5 seconds.", 22, 588);
+  ctx.fillText("Click either twin where they differ.", 22, 580);
+  ctx.fillText("Wrong marks cost 5 seconds.", 22, 602);
   ctx.textAlign = "right";
-  ctx.fillText("Arrows + Enter mark by keyboard.", STAGE.w - 22, 562);
-  ctx.fillText("Tab switches twin.", STAGE.w - 22, 588);
+  ctx.fillText("Arrows + Enter mark by keyboard.", STAGE.w - 22, 580);
+  ctx.fillText("Tab switches twin.", STAGE.w - 22, 602);
 }
 
 export function drawCompleteOverlay(ctx, hunt, now, isLast) {

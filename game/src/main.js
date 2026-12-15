@@ -100,7 +100,7 @@ function stageShot(name, now) {
   for (const side of [0, 1]) {
     const r = side === 0 ? { x: 6 } : { x: 646 };
     const cx = r.x + last.x * 628;
-    const cy = 68 + last.y * 353;
+    const cy = 66 + last.y * 408;
     for (let i = 0; i < 30; i++) {
       const angle = (i / 30) * Math.PI * 2;
       const dist = 26 + (i % 5) * 13;

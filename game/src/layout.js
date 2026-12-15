@@ -1,10 +1,11 @@
-// One fixed stage, scaled to fit the window: 1280x720, twin panels
-// side by side under a slim HUD, a lantern dock along the bottom.
+// One fixed stage, scaled to fit the window: 1280x620. Twin panels
+// dominate the frame (408 of 620px tall) so the hunt reads at
+// thumbnail size; slim HUD on top, compact lantern dock below.
 
 export const STAGE = { w: 1280, h: 620 };
-export const PANEL = { w: 628, h: 353, y: 68, leftX: 6, rightX: 646 };
+export const PANEL = { w: 628, h: 408, y: 66, leftX: 6, rightX: 646 };
 export const HUD = { y: 0, h: 62 };
-export const DOCK = { y: 430, h: 182 };
+export const DOCK = { y: 482, h: 138 };
 
 export const panelRect = (side) => ({
   x: side === 0 ? PANEL.leftX : PANEL.rightX,
