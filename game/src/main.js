@@ -98,9 +98,9 @@ function stageShot(name, now) {
   hunt.lastFind = { diff: last, at: now - 260, points: 150 };
   // Frozen sparkle burst around the freshest find, both twins.
   for (const side of [0, 1]) {
-    const r = side === 0 ? { x: 8 } : { x: 648 };
-    const cx = r.x + last.x * 624;
-    const cy = 74 + last.y * 351;
+    const r = side === 0 ? { x: 6 } : { x: 646 };
+    const cx = r.x + last.x * 628;
+    const cy = 68 + last.y * 353;
     for (let i = 0; i < 30; i++) {
       const angle = (i / 30) * Math.PI * 2;
       const dist = 26 + (i % 5) * 13;
@@ -141,8 +141,8 @@ canvas.addEventListener("pointerdown", (event) => {
   }
   if (!hunt) return;
   if (hunt.state !== "playing") {
-    if (inside(p, { x: 420, y: 450, w: 200, h: 58 })) advanceAfterEnd();
-    else if (inside(p, { x: 660, y: 450, w: 200, h: 58 })) goToMap();
+    if (inside(p, { x: 420, y: 406, w: 200, h: 58 })) advanceAfterEnd();
+    else if (inside(p, { x: 660, y: 406, w: 200, h: 58 })) goToMap();
     return;
   }
   if (inside(p, BUTTONS.hint)) { spendHint(hunt, now); return; }

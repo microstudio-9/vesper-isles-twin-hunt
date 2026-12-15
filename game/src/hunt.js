@@ -72,7 +72,7 @@ export function findDifferenceAt(hunt, fx, fy) {
   for (const diff of hunt.level.differences) {
     if (hunt.found.has(diff.id)) continue;
     const dx = (fx - diff.x) * 1.0;
-    const dy = (fy - diff.y) * (351 / 624);
+    const dy = (fy - diff.y) * (353 / 628);
     const dist = Math.hypot(dx, dy);
     if (dist <= diff.r && dist < bestDist) {
       best = diff;

@@ -262,10 +262,10 @@ export function drawHud(ctx, hunt, muted) {
   ctx.fillText("key M", STAGE.w - 36, 44);
   // Timer bar under the panels' top edge.
   const frac = Math.max(0, hunt.timeLeft / level.seconds);
-  roundRect(ctx, 8, 64, STAGE.w - 16, 6, 3);
+  roundRect(ctx, 8, 60, STAGE.w - 16, 5, 3);
   ctx.fillStyle = "rgba(255,255,255,0.14)";
   ctx.fill();
-  roundRect(ctx, 8, 64, (STAGE.w - 16) * frac, 6, 3);
+  roundRect(ctx, 8, 60, (STAGE.w - 16) * frac, 5, 3);
   ctx.fillStyle = urgent ? "#ff6b5e" : frac < 0.4 ? "#ffb35c" : "#57d9a3";
   ctx.fill();
 }
@@ -273,7 +273,7 @@ export function drawHud(ctx, hunt, muted) {
 function drawLanternProgress(ctx, hunt, now) {
   // One paper lantern per difference along the dock; found ones glow.
   const total = hunt.level.differences.length;
-  const y = 486;
+  const y = 472;
   const span = Math.min(760, total * 92);
   const x0 = STAGE.w / 2 - span / 2;
   ctx.strokeStyle = "rgba(255,198,92,0.4)";
@@ -320,9 +320,9 @@ function drawLanternProgress(ctx, hunt, now) {
 }
 
 export const BUTTONS = {
-  hint: { x: 452, y: 612, w: 176, h: 54 },
-  map: { x: 644, y: 612, w: 176, h: 54 },
-  restart: { x: 836, y: 612, w: 176, h: 54 },
+  hint: { x: 452, y: 548, w: 176, h: 54 },
+  map: { x: 644, y: 548, w: 176, h: 54 },
+  restart: { x: 836, y: 548, w: 176, h: 54 },
 };
 
 function drawButton(ctx, rect, label, sub, enabled = true) {
@@ -351,11 +351,11 @@ export function drawDock(ctx, hunt, now) {
   if (hunt.lastFind && now - hunt.lastFind.at < 4200 && hunt.state === "playing") {
     ctx.font = `italic 700 27px ${DISPLAY}`;
     ctx.fillStyle = "#ffe9a8";
-    ctx.fillText(`“${hunt.lastFind.diff.label}”  +${hunt.lastFind.points}`, STAGE.w / 2, 566);
+    ctx.fillText(`“${hunt.lastFind.diff.label}”  +${hunt.lastFind.points}`, STAGE.w / 2, 524);
   } else {
     ctx.font = `italic 600 23px ${DISPLAY}`;
     ctx.fillStyle = "rgba(253,243,216,0.88)";
-    ctx.fillText(hunt.level.story, STAGE.w / 2, 566);
+    ctx.fillText(hunt.level.story, STAGE.w / 2, 524);
   }
   drawButton(ctx, BUTTONS.hint, "HINT", hunt.hintsLeft > 0 ? `${hunt.hintsLeft} left · key H` : "none left", hunt.hintsLeft > 0);
   drawButton(ctx, BUTTONS.map, "ISLAND MAP", "key Esc");
@@ -363,17 +363,17 @@ export function drawDock(ctx, hunt, now) {
   ctx.font = `500 15px ${FONT}`;
   ctx.fillStyle = "rgba(253,243,216,0.6)";
   ctx.textAlign = "left";
-  ctx.fillText("Click either twin where they differ.", 22, 628);
-  ctx.fillText("Wrong marks cost 5 seconds.", 22, 652);
+  ctx.fillText("Click either twin where they differ.", 22, 562);
+  ctx.fillText("Wrong marks cost 5 seconds.", 22, 588);
   ctx.textAlign = "right";
-  ctx.fillText("Arrows + Enter mark by keyboard.", STAGE.w - 22, 628);
-  ctx.fillText("Tab switches twin.", STAGE.w - 22, 652);
+  ctx.fillText("Arrows + Enter mark by keyboard.", STAGE.w - 22, 562);
+  ctx.fillText("Tab switches twin.", STAGE.w - 22, 588);
 }
 
 export function drawCompleteOverlay(ctx, hunt, now, isLast) {
   ctx.fillStyle = "rgba(4,16,21,0.62)";
   ctx.fillRect(0, 0, STAGE.w, STAGE.h);
-  const card = { x: 340, y: 128, w: 600, h: 440 };
+  const card = { x: 340, y: 84, w: 600, h: 452 };
   roundRect(ctx, card.x, card.y, card.w, card.h, 26);
   const grad = ctx.createLinearGradient(card.x, card.y, card.x, card.y + card.h);
   grad.addColorStop(0, "#17414e");
@@ -437,8 +437,8 @@ export function drawStars(ctx, cx, cy, earned, now) {
 
 export const MAP_CARDS = LEVELS.map((level, i) => ({
   x: 56 + (i % 4) * 300,
-  y: i < 4 ? 196 : 452,
-  w: 268, h: 196,
+  y: i < 4 ? 178 : 386,
+  w: 268, h: 192,
 }));
 
 export function drawIslandMap(ctx, progress, images, now, hoverIndex = -1) {
@@ -446,14 +446,14 @@ export function drawIslandMap(ctx, progress, images, now, hoverIndex = -1) {
   ctx.textBaseline = "middle";
   ctx.font = `700 58px ${DISPLAY}`;
   ctx.fillStyle = INK;
-  ctx.fillText("Vesper Isles", STAGE.w / 2, 66);
+  ctx.fillText("Vesper Isles", STAGE.w / 2, 52);
   ctx.font = `italic 600 24px ${DISPLAY}`;
   ctx.fillStyle = GOLD;
-  ctx.fillText("The Twin Hunt — find every swap the sprites hid", STAGE.w / 2, 112);
+  ctx.fillText("The Twin Hunt — find every swap the sprites hid", STAGE.w / 2, 96);
   ctx.font = `600 17px ${FONT}`;
   ctx.fillStyle = "rgba(253,243,216,0.75)";
   const stars = progress.stars.reduce((a, b) => a + b, 0);
-  ctx.fillText(`★ ${stars} of 24 stars   ·   best hunt ${progress.bestScore}   ·   click an island to play`, STAGE.w / 2, 148);
+  ctx.fillText(`★ ${stars} of 24 stars   ·   best hunt ${progress.bestScore}   ·   click an island to play`, STAGE.w / 2, 130);
   LEVELS.forEach((level, i) => {
     const card = MAP_CARDS[i];
     const locked = i >= progress.unlocked;
@@ -499,5 +499,5 @@ export function drawIslandMap(ctx, progress, images, now, hoverIndex = -1) {
   ctx.textAlign = "center";
   ctx.font = `500 15.5px ${FONT}`;
   ctx.fillStyle = "rgba(253,243,216,0.6)";
-  ctx.fillText("Each island has a twin. The sprites swapped a few details between them — click a difference on either picture to ring it.", STAGE.w / 2, 688);
+  ctx.fillText("Each island has a twin. The sprites swapped a few details between them — click a difference on either picture to ring it.", STAGE.w / 2, 600);
 }

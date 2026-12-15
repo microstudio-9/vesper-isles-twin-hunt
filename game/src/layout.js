@@ -1,10 +1,10 @@
 // One fixed stage, scaled to fit the window: 1280x720, twin panels
 // side by side under a slim HUD, a lantern dock along the bottom.
 
-export const STAGE = { w: 1280, h: 720 };
-export const PANEL = { w: 624, h: 351, y: 74, leftX: 8, rightX: 648 };
+export const STAGE = { w: 1280, h: 620 };
+export const PANEL = { w: 628, h: 353, y: 68, leftX: 6, rightX: 646 };
 export const HUD = { y: 0, h: 62 };
-export const DOCK = { y: 442, h: 262 };
+export const DOCK = { y: 430, h: 182 };
 
 export const panelRect = (side) => ({
   x: side === 0 ? PANEL.leftX : PANEL.rightX,
